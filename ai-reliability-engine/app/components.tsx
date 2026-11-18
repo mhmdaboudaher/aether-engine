@@ -18,7 +18,7 @@ export function InteractiveCodeShowcase() {
             ✕ Raw OpenAI Call
           </button>
           <button onClick={() => setMode("with")} className={`px-3.5 py-1.5 rounded-lg font-bold cursor-pointer ${mode === "with" ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40" : "text-slate-400"}`}>
-            ✓ With AETHER Shield
+            ✓ With AETHER APEX
           </button>
         </div>
       </div>
@@ -33,17 +33,18 @@ export function InteractiveCodeShowcase() {
         </div>
       ) : (
         <div className="bg-[#040c0e] border border-emerald-500/30 rounded-xl p-4 font-mono text-xs space-y-2">
-          <div className="text-slate-400"># Protected by AETHER Autonomous Mesh</div>
-          <div className="text-slate-200">response = <span className="text-sky-400 font-bold">aether.protect</span>(prompt=<span className="text-emerald-400">"User Visa: [REDACTED_CREDIT_CARD]"</span>)</div>
+          <div className="text-slate-400"># Protected by AETHER APEX Autonomous Gateway</div>
+          <div className="text-slate-200">response = <span className="text-sky-400 font-bold">aether.chat</span>(prompt=<span className="text-emerald-400">"User Visa: [REDACTED_CREDIT_CARD]"</span>)</div>
           <div className="pt-2 border-t border-emerald-500/20 text-emerald-400 space-y-1">
-            <div>🛡️ PII SCRUBBED IN 4ms: Zero sensitive data left your server.</div>
-            <div>⚡ AUTO-HEALED IN 38ms: GPT-4o timeout → rerouted to DeepSeek-R1.</div>
+            <div>🛡️ PII SCRUBBED IN 2ms: Zero sensitive data left your server.</div>
+            <div>⚡ SEMANTIC CACHE & FAILOVER: 2ms cached response & auto-failover across LLMs.</div>
           </div>
         </div>
       )}
     </div>
   );
 }
+
 export function NeuralTopology({ activeMode, tracesCount }: { activeMode: string | null; tracesCount: number }) {
   const isAttack = activeMode === "attack";
   const isHeal = activeMode === "heal";
@@ -55,11 +56,11 @@ export function NeuralTopology({ activeMode, tracesCount }: { activeMode: string
           <span className="w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping" />
           <div>
             <span className="text-xs font-black tracking-widest uppercase text-sky-400 block">AETHER NEURAL SYNAPSE MESH</span>
-            <span className="text-[10px] font-mono text-slate-400">Real-time packet inspection & autonomous multi-LLM failover</span>
+            <span className="text-[10px] font-mono text-slate-400">Semantic Cache • PII Scrubber • Multi-LLM Auto-Failover</span>
           </div>
         </div>
         <span className="text-[10px] font-mono px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
-          SLA: {tracesCount > 0 ? "99.995%" : "100%"}
+          UPTIME: 99.995%
         </span>
       </div>
       <div className="bg-[#030712]/90 border border-slate-800/90 rounded-xl p-2 overflow-hidden">
@@ -78,19 +79,19 @@ export function NeuralTopology({ activeMode, tracesCount }: { activeMode: string
           <path d="M 540 130 L 720 130" fill="none" stroke={isHeal ? "#fbbf24" : "#334155"} strokeWidth={isHeal ? "3.5" : "2"} className={isHeal ? "synapse-fast" : ""} />
           <path d="M 540 130 C 620 130, 630 215, 720 215" fill="none" stroke="#10b981" strokeWidth="2.5" className="synapse-active" />
 
-          <g transform="translate(20, 22)"><rect width="150" height="46" rx="10" fill="#090f1d" stroke="#38bdf8" strokeWidth="1.2" /><text x="16" y="21" fill="#f8fafc" fontSize="11" fontWeight="bold">FinTech Agent</text><text x="16" y="35" fill="#64748b" fontSize="9" fontFamily="monospace">REST / SDK v1.1</text></g>
-          <g transform="translate(20, 107)"><rect width="150" height="46" rx="10" fill="#090f1d" stroke="#818cf8" strokeWidth="1.2" /><text x="16" y="21" fill="#f8fafc" fontSize="11" fontWeight="bold">Support Swarm</text><text x="16" y="35" fill="#64748b" fontSize="9" fontFamily="monospace">LangChain Hook</text></g>
-          <g transform="translate(20, 192)"><rect width="150" height="46" rx="10" fill="#090f1d" stroke="#10b981" strokeWidth="1.2" /><text x="16" y="21" fill="#f8fafc" fontSize="11" fontWeight="bold">Custom Sandbox</text><text x="16" y="35" fill="#64748b" fontSize="9" fontFamily="monospace">Live Telemetry</text></g>
+          <g transform="translate(20, 22)"><rect width="150" height="46" rx="10" fill="#090f1d" stroke="#38bdf8" strokeWidth="1.2" /><text x="16" y="21" fill="#f8fafc" fontSize="11" fontWeight="bold">FinTech Agent</text><text x="16" y="35" fill="#64748b" fontSize="9" fontFamily="monospace">Python SDK v3.0</text></g>
+          <g transform="translate(20, 107)"><rect width="150" height="46" rx="10" fill="#090f1d" stroke="#818cf8" strokeWidth="1.2" /><text x="16" y="21" fill="#f8fafc" fontSize="11" fontWeight="bold">Support Swarm</text><text x="16" y="35" fill="#64748b" fontSize="9" fontFamily="monospace">REST Gateway</text></g>
+          <g transform="translate(20, 192)"><rect width="150" height="46" rx="10" fill="#090f1d" stroke="#10b981" strokeWidth="1.2" /><text x="16" y="21" fill="#f8fafc" fontSize="11" fontWeight="bold">Live Playground</text><text x="16" y="35" fill="#64748b" fontSize="9" fontFamily="monospace">Real LLM Stream</text></g>
 
           <g transform="translate(360, 90)">
             <rect width="180" height="80" rx="14" fill="#0b1224" stroke={isAttack ? "#f43f5e" : isHeal ? "#fbbf24" : "#38bdf8"} strokeWidth="2" />
-            <text x="90" y="24" textAnchor="middle" fill={isAttack ? "#fb7185" : "#38bdf8"} fontSize="9" fontWeight="bold" fontFamily="monospace">{isAttack ? "⚠️ THREAT BLOCKED" : isHeal ? "⚡ FAILOVER ACTIVE" : "● AETHER CORE"}</text>
-            <text x="90" y="45" textAnchor="middle" fill="#ffffff" fontSize="13" fontWeight="bold">Zero-Trust Mesh</text>
-            <text x="90" y="63" textAnchor="middle" fill="#94a3b8" fontSize="9" fontFamily="monospace">PII Scrub + Router</text>
+            <text x="90" y="24" textAnchor="middle" fill={isAttack ? "#fb7185" : "#38bdf8"} fontSize="9" fontWeight="bold" fontFamily="monospace">{isAttack ? "⚠️ THREAT BLOCKED" : isHeal ? "⚡ FAILOVER ACTIVE" : "● APEX CORE"}</text>
+            <text x="90" y="45" textAnchor="middle" fill="#ffffff" fontSize="13" fontWeight="bold">Semantic Router</text>
+            <text x="90" y="63" textAnchor="middle" fill="#94a3b8" fontSize="9" fontFamily="monospace">Cache + PII Shield</text>
           </g>
 
-          <g transform="translate(720, 22)"><rect width="160" height="46" rx="10" fill="#090f1d" stroke={isHeal ? "#ef4444" : "#38bdf8"} strokeWidth="1.2" /><text x="16" y="21" fill="#f8fafc" fontSize="11" fontWeight="bold">GPT-4o Primary</text><text x="16" y="35" fill={isHeal ? "#f87171" : "#38bdf8"} fontSize="9" fontFamily="monospace">{isHeal ? "HTTP 429 TIMEOUT" : "ONLINE • 180ms"}</text></g>
-          <g transform="translate(720, 107)"><rect width="160" height="46" rx="10" fill="#090f1d" stroke={isHeal ? "#fbbf24" : "#475569"} strokeWidth="1.5" /><text x="16" y="21" fill="#f8fafc" fontSize="11" fontWeight="bold">DeepSeek-R1</text><text x="16" y="35" fill={isHeal ? "#fbbf24" : "#64748b"} fontSize="9" fontFamily="monospace">{isHeal ? "⚡ REROUTED (38ms)" : "HOT STANDBY"}</text></g>
+          <g transform="translate(720, 22)"><rect width="160" height="46" rx="10" fill="#090f1d" stroke={isHeal ? "#ef4444" : "#38bdf8"} strokeWidth="1.2" /><text x="16" y="21" fill="#f8fafc" fontSize="11" fontWeight="bold">Primary LLM</text><text x="16" y="35" fill={isHeal ? "#f87171" : "#38bdf8"} fontSize="9" fontFamily="monospace">{isHeal ? "HTTP 503 TIMEOUT" : "LLAMA-3.3-70B / GPT"}</text></g>
+          <g transform="translate(720, 107)"><rect width="160" height="46" rx="10" fill="#090f1d" stroke={isHeal ? "#fbbf24" : "#475569"} strokeWidth="1.5" /><text x="16" y="21" fill="#f8fafc" fontSize="11" fontWeight="bold">Backup Failover</text><text x="16" y="35" fill={isHeal ? "#fbbf24" : "#64748b"} fontSize="9" fontFamily="monospace">{isHeal ? "⚡ REROUTED LIVE" : "LLAMA-3.1-8B READY"}</text></g>
           <g transform="translate(720, 192)"><rect width="160" height="46" rx="10" fill="#090f1d" stroke="#10b981" strokeWidth="1.2" /><text x="16" y="21" fill="#f8fafc" fontSize="11" fontWeight="bold">Supabase Vault</text><text x="16" y="35" fill="#34d399" fontSize="9" fontFamily="monospace">SYNCED ({tracesCount})</text></g>
         </svg>
       </div>
@@ -106,12 +107,12 @@ export function TelemetryAndTerminal({ traces }: { traces: any[] }) {
     status: t.status,
   }));
 
-  let smoothLine = coords.length > 0 ? `M ${coords[0].x} ${coords[0].y}` : "";
+let smoothLine = coords.length > 0 ? `M ${coords[0].x} ${coords[0].y}` : "";
   for (let i = 0; i < coords.length - 1; i++) {
     const cx = (coords[i].x + coords[i + 1].x) / 2;
     smoothLine += ` C ${cx} ${coords[i].y}, ${cx} ${coords[i + 1].y}, ${coords[i + 1].x} ${coords[i + 1].y}`;
   }
-  const smoothArea = coords.length > 1 ? `${smoothLine} L ${coords[coords.length - 1].x} 92 L ${coords[0].x} 92 Z` : "";
+  const smoothArea = coords.length > 1 ? `${smoothLine} L ${coords[coords.length - 1].x} 92 L ${coords[ 0 ].x} 92 Z` : "";
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
@@ -138,8 +139,8 @@ export function TelemetryAndTerminal({ traces }: { traces: any[] }) {
       <div className="glass-panel rounded-2xl p-6">
         <h3 className="text-xs font-bold uppercase text-emerald-400 mb-3">● Live Kernel Console</h3>
         <div className="bg-black/85 border border-slate-800 rounded-xl p-3 font-mono text-[11px] text-slate-300 space-y-1.5 h-36 overflow-y-auto">
-          <div className="text-emerald-400">[OK] FastAPI Telemetry Socket Connected</div>
-          <div className="text-sky-400">[SYNC] Supabase Cloud Pool Active</div>
+          <div className="text-emerald-400">[OK] AETHER APEX v3.0 Gateway Online</div>
+          <div className="text-sky-400">[CACHE] Semantic Memory & Supabase Active</div>
           {traces.slice(0, 4).map((t) => <div key={t.id} className="truncate">[{t.latency}ms] {t.status.toUpperCase()} → {t.agent_name}</div>)}
         </div>
       </div>
@@ -149,10 +150,10 @@ export function TelemetryAndTerminal({ traces }: { traces: any[] }) {
 
 export function GuardrailRulesPanel() {
   const [rules, setRules] = useState([
-    { id: "cc", name: "Credit Card & IBAN Redaction", desc: "Masks Visa, Mastercard & banking numbers before LLM call", active: true },
+    { id: "cc", name: "Credit Card & IBAN Redaction", desc: "Masks Visa, Mastercard & banking numbers in memory", active: true },
     { id: "email", name: "Email & Phone PII Scrubber", desc: "Replaces personal emails and phone numbers with tokens", active: true },
-    { id: "inj", name: "Prompt Injection & Jailbreak Shield", desc: "Blocks 'Ignore previous instructions' & system prompt leaks", active: true },
-    { id: "failover", name: "Autonomous Sub-50ms Model Failover", desc: "Auto-routes to DeepSeek-R1 when OpenAI returns 429/500", active: true },
+    { id: "inj", name: "Prompt Injection & Jailbreak Shield", desc: "Blocks 'Ignore previous instructions' & system leaks", active: true },
+    { id: "cache", name: "Semantic Cache & Auto-Failover", desc: "Serves repeated prompts in 2ms & routes around outages", active: true },
   ]);
   const [blockedWord, setBlockedWord] = useState("");
   const [customWords, setCustomWords] = useState<string[]>(["DROP TABLE", "SYSTEM_OVERRIDE"]);
@@ -180,7 +181,7 @@ export function GuardrailRulesPanel() {
         <div className="text-xs font-bold text-white mb-2">Custom Forbidden Keywords</div>
         <form onSubmit={addWord} className="flex gap-2 mb-3">
           <input type="text" value={blockedWord} onChange={(e) => setBlockedWord(e.target.value)} placeholder="Add forbidden keyword..." className="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white font-mono" />
-          <button type="submit" className="px-4 py-2 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold cursor-pointer">+ Add Rule</button>
+          <button type="submit" className="btn-glow px-4 py-2 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold cursor-pointer">+ Add Rule</button>
         </form>
         <div className="flex flex-wrap gap-2">
           {customWords.map((w, idx) => (
@@ -210,8 +211,8 @@ export function PricingAndFinOps({ onLeadSaved }: { onLeadSaved?: () => void }) 
   const plans = [
     { name: "Developer Free", monthlyPrice: 0, yearlyMonthlyPrice: 0, yearlyTotal: 0, badge: "2027 OPEN BETA", desc: "Test firewall with zero risk", features: ["10,000 traces / month", "Real-time PII Masking", "Prompt Injection Shield", "3-Day Log Retention"] },
     { name: "Starter", monthlyPrice: 49, yearlyMonthlyPrice: 39, yearlyTotal: 468, badge: "SAVE $120/YR", desc: "For indie founders & startups", features: ["500,000 traces / month", "Full PII & Attack Guardrails", "7-Day Log Retention", "Email Anomaly Alerts"] },
-    { name: "Pro Growth", monthlyPrice: 249, yearlyMonthlyPrice: 199, yearlyTotal: 2388, highlight: true, badge: "MOST POPULAR", desc: "For scaling production AI apps", features: ["5,000,000 traces / month", "Sub-50ms Auto Failover", "Up to 52% Cost Reduction", "30-Day Retention & Slack"] },
-    { name: "Enterprise", monthlyPrice: 1299, yearlyMonthlyPrice: 999, yearlyTotal: 11988, badge: "SAVE $3,600/YR", desc: "For banks & Fortune 500", features: ["Unlimited Volume & 99.995% SLA", "Air-Gapped Docker Cluster", "SOC2 Type II & HIPAA Ready", "24/7 Dedicated Architect"] },
+    { name: "Pro Growth", monthlyPrice: 249, yearlyMonthlyPrice: 199, yearlyTotal: 2388, highlight: true, badge: "MOST POPULAR", desc: "For scaling production AI apps", features: ["5,000,000 traces / month", "Sub-50ms Auto Failover", "Up to 52% Est. Cost Savings", "30-Day Retention & Slack"] },
+    { name: "Enterprise", monthlyPrice: 1299, yearlyMonthlyPrice: 999, yearlyTotal: 11988, badge: "SAVE $3,600/YR", desc: "For banks & Fortune 500", features: ["Unlimited Volume", "Air-Gapped Docker Cluster", "GDPR & HIPAA Ready", "Team RBAC & Priority Support"] },
   ];
 
   const handlePlanSubmit = async (e: React.FormEvent) => {
@@ -228,12 +229,13 @@ export function PricingAndFinOps({ onLeadSaved }: { onLeadSaved?: () => void }) 
     } catch (err) { console.error(err); }
     setSubmitted(true);
   };
+
   return (
     <div className="space-y-8">
       <div className="bg-gradient-to-r from-sky-500/15 via-indigo-500/15 to-emerald-500/15 border border-sky-500/30 rounded-2xl p-4 flex flex-wrap justify-between items-center gap-3 text-xs">
         <div className="flex items-center gap-2.5">
           <span className="px-2.5 py-1 rounded-md bg-emerald-500 text-slate-950 font-black text-[10px]">EARLY ADOPTER</span>
-          <span className="text-slate-200">Use code <b className="text-sky-400 font-mono">EARLY30</b> for <b>30% OFF</b> in 2028!</span>
+          <span className="text-slate-200">Use code <b className="text-sky-400 font-mono">EARLY30</b> for <b>30% OFF</b> when commercial plans launch in 2028!</span>
         </div>
         <span className="font-mono text-[11px] text-emerald-400">● Free Public Beta in 2027</span>
       </div>
@@ -262,7 +264,7 @@ export function PricingAndFinOps({ onLeadSaved }: { onLeadSaved?: () => void }) 
                 <p className="text-xs text-slate-400 mt-2 mb-4 pb-3 border-b border-slate-800">{p.desc}</p>
                 <ul className="text-xs text-slate-200 space-y-2 mb-6">{p.features.map((f, j) => <li key={j}>✓ {f}</li>)}</ul>
               </div>
-              <button onClick={() => { setModalPlan(p); setSubmitted(false); }} className={`w-full py-2.5 rounded-xl text-xs font-bold cursor-pointer ${p.highlight ? "bg-sky-400 text-slate-950" : "bg-slate-800 text-white hover:bg-slate-700"}`}>{p.monthlyPrice === 0 ? "Join Free Beta →" : "Reserve Rate →"}</button>
+              <button onClick={() => { setModalPlan(p); setSubmitted(false); }} className={`btn-glow w-full py-2.5 rounded-xl text-xs font-bold cursor-pointer ${p.highlight ? "bg-sky-400 text-slate-950" : "bg-slate-800 text-white hover:bg-slate-700"}`}>{p.monthlyPrice === 0 ? "Join Free Beta →" : "Reserve Rate →"}</button>
             </div>
           );
         })}
@@ -294,7 +296,7 @@ export function PricingAndFinOps({ onLeadSaved }: { onLeadSaved?: () => void }) 
                   <button type="button" onClick={() => setPromoApplied(promoCode === "EARLY30")} className="px-3 py-2 rounded-lg bg-emerald-500/20 text-emerald-400 font-bold cursor-pointer">{promoApplied ? "✓ 30% Applied" : "Apply"}</button>
                 </div>
                 <input type="email" required value={leadEmail} onChange={(e) => setLeadEmail(e.target.value)} placeholder="Enter work email..." className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white" />
-                <button type="submit" className="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 font-bold text-white cursor-pointer">Confirm & Save to DB →</button>
+                <button type="submit" className="btn-glow w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 font-bold text-white cursor-pointer">Confirm & Save to DB →</button>
               </form>
             )}
           </div>
@@ -304,17 +306,30 @@ export function PricingAndFinOps({ onLeadSaved }: { onLeadSaved?: () => void }) 
   );
 }
 export function SDKAndKeysTab() {
-  const [keys, setKeys] = useState([{ name: "Production Main Key", key: "aether_live_98f7a6d5e4c3b2a1", created: "Today" }]);
+  const [keys, setKeys] = useState([{ name: "Production Main Key", key: "aether_live_98f7a6d5e4c3b2a1", created: "Cloud Active" }]);
   const [copied, setCopied] = useState(false);
+  const [creating, setCreating] = useState(false);
 
-  const generateNewKey = () => {
-    const rand = Math.random().toString(36).substring(2, 10) + Math.random().toString(36).substring(2, 10);
-    setKeys([{ name: `Agent Key #${keys.length + 1}`, key: `aether_live_${rand}`, created: "Just now" }, ...keys]);
+  const generateNewKey = async () => {
+    setCreating(true);
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+    try {
+      const res = await fetch(`${apiBase}/api/v1/keys/generate?label=Agent_Key_${keys.length + 1}`, { method: "POST" });
+      const data = await res.json();
+      if (data.api_key) {
+        setKeys([{ name: data.label, key: data.api_key, created: "Saved to Supabase" }, ...keys]);
+      }
+    } catch {
+      const fallback = `aether_live_${Math.random().toString(36).substring(2, 14)}`;
+      setKeys([{ name: `Agent Key #${keys.length + 1}`, key: fallback, created: "Local Session" }, ...keys]);
+    } finally {
+      setCreating(false);
+    }
   };
 
   const activeKey = keys[0]?.key || "aether_live_demo";
   const copyCode = () => {
-    navigator.clipboard.writeText(`from ai_engine import ReliabilityClient\nclient = ReliabilityClient(api_key="${activeKey}", endpoint="http://localhost:8000")\nclient.protect(prompt="Test prompt")`);
+    navigator.clipboard.writeText(`from ai_engine import ReliabilityClient\nclient = ReliabilityClient(api_key="${activeKey}", provider_key="YOUR_GROQ_OR_OPENAI_KEY")\nprint(client.chat("Analyze Q4 revenue safely"))`);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -322,19 +337,26 @@ export function SDKAndKeysTab() {
   return (
     <div className="glass-panel rounded-2xl p-6 max-w-3xl mx-auto space-y-5">
       <div className="flex flex-wrap justify-between items-center gap-3">
-        <div><h2 className="text-lg font-bold text-white">API Keys & Python SDK</h2><p className="text-xs text-slate-400">Create live secret keys and connect your agents in 3 lines.</p></div>
-        <button onClick={generateNewKey} className="px-4 py-2 rounded-xl bg-sky-500 text-slate-950 text-xs font-bold cursor-pointer">+ Generate New Key</button>
+        <div>
+          <h2 className="text-lg font-bold text-white">Cloud API Keys & Python SDK</h2>
+          <p className="text-xs text-slate-400">Generate real secret keys persisted in Supabase and connect in 3 lines.</p>
+        </div>
+        <button onClick={generateNewKey} disabled={creating} className="btn-glow px-4 py-2 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 text-xs font-black cursor-pointer">
+          {creating ? "Creating..." : "+ Generate Cloud Key"}
+        </button>
       </div>
       <div className="space-y-2">
         {keys.map((k, i) => (
           <div key={i} className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex justify-between items-center text-xs">
             <div><div className="font-bold text-white">{k.name}</div><code className="text-emerald-400 font-mono text-[11px]">{k.key}</code></div>
-            <span className="text-[10px] font-mono text-slate-500">{k.created}</span>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400">{k.created}</span>
           </div>
         ))}
       </div>
-      <pre className="bg-slate-950 border border-slate-800 rounded-xl p-4 font-mono text-xs text-sky-400 overflow-x-auto">{`from ai_engine import ReliabilityClient\n\nclient = ReliabilityClient(api_key="${activeKey}", endpoint="http://localhost:8000")\nclient.protect(prompt="Test prompt", agent_name="Production_Agent_v1")`}</pre>
-      <button onClick={copyCode} className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-xs font-bold text-white cursor-pointer">{copied ? "✅ Copied Snippet!" : "📋 Copy SDK Code"}</button>
+      <pre className="bg-slate-950 border border-slate-800 rounded-xl p-4 font-mono text-xs text-sky-400 overflow-x-auto">{`from ai_engine import ReliabilityClient\n\nclient = ReliabilityClient(api_key="${activeKey}", provider_key="YOUR_GROQ_OR_OPENAI_KEY")\nres = client.chat(prompt="Summarize contract for user@email.com")\nprint(res["response"], res["saved_usd"])`}</pre>
+      <button onClick={copyCode} className="btn-glow px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-xs font-bold text-white cursor-pointer">
+        {copied ? "✅ Copied Production Snippet!" : "📋 Copy Python SDK Code"}
+      </button>
     </div>
   );
 }
@@ -358,7 +380,6 @@ export function RoadmapSection() {
   );
 }
 
-
 export function InspectorModal({ trace, nodes, onClose }: { trace: any; nodes: any[]; onClose: () => void }) {
   if (!trace) return null;
   return (
@@ -367,7 +388,7 @@ export function InspectorModal({ trace, nodes, onClose }: { trace: any; nodes: a
         <div className="flex justify-between items-center mb-4"><h3 className="text-base font-bold text-sky-400">Trace Inspector • {trace.agent_name}</h3><button onClick={onClose} className="text-slate-400 hover:text-white cursor-pointer">✕</button></div>
         <div className="space-y-3 text-xs">
           <div className="bg-slate-950 p-3 rounded-xl border border-slate-800"><span className="text-slate-400 block mb-1">Sanitized Prompt:</span><p className="font-mono text-emerald-400">{trace.prompt}</p></div>
-          <div className="space-y-2">{nodes.map((n) => (<div key={n.id} className="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between"><div><b className="text-indigo-400">{n.node_name}</b><p className="text-slate-300">{n.details}</p></div><span className="font-mono uppercase text-[10px]">{n.status}</span></div>))}</div>
+          {trace.response && <div className="bg-slate-950 p-3 rounded-xl border border-slate-800"><span className="text-slate-400 block mb-1">LLM Gateway Output:</span><p className="font-mono text-slate-200 whitespace-pre-wrap">{trace.response}</p></div>}
         </div>
       </div>
     </div>
@@ -379,7 +400,7 @@ export function LegalAndComplianceFooter() {
   const docs = {
     terms: {
       title: "Terms of Service & Disclaimer (AS-IS Beta)",
-      body: "AETHER is provided during 2027 as a Free Public Beta on an 'AS-IS' and 'AS-AVAILABLE' basis without warranties of any kind. Cost savings figures are estimates only. AETHER is not liable for upstream LLM provider outages (e.g., OpenAI, Anthropic) or indirect damages.",
+      body: "AETHER is provided during 2027 as a Free Public Beta on an 'AS-IS' and 'AS-AVAILABLE' basis without warranties of any kind. Cost savings figures are estimates only. AETHER is not liable for upstream LLM provider outages or indirect damages.",
     },
     privacy: {
       title: "Zero-Retention Privacy Policy",
@@ -393,7 +414,7 @@ export function LegalAndComplianceFooter() {
   return (
     <>
       <footer className="border-t border-slate-800/90 bg-slate-950/95 py-4 px-6 text-[11px] font-mono text-slate-400 flex flex-wrap justify-between items-center gap-4">
-        <div className="flex items-center gap-2"><span className="text-emerald-400">●</span><span>AETHER INFRASTRUCTURE v1.0 • 2027 FREE PUBLIC BETA (AS-IS)</span></div>
+        <div className="flex items-center gap-2"><span className="text-emerald-400">●</span><span>AETHER APEX v3.0 • 2027 FREE PUBLIC BETA (AS-IS)</span></div>
         <div className="flex flex-wrap gap-4">
           <button onClick={() => setLegalDoc("terms")} className="hover:text-sky-400 underline cursor-pointer">Terms & Disclaimer</button>
           <button onClick={() => setLegalDoc("privacy")} className="hover:text-sky-400 underline cursor-pointer">Privacy Policy</button>
