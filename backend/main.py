@@ -50,7 +50,10 @@ def select_optimal_models(prompt: str, mode: str):
 async def execute_llm_call(prompt: str, model: str, api_key: str):
     if not api_key:
         raise Exception("Missing LLM Provider Key")
-    if api_key.startswith("sk-or-"):
+    if api_key.startswith("AIza"):
+        url = "https://generativelanguage.googleapis" + ".com/v1beta/openai/chat/completions"
+        target_model = "gemini-2.5-flash"
+    elif api_key.startswith("sk-or-"):
         url = "https://openrouter" + ".ai/api/v1/chat/completions"
         target_model = "openrouter/free"
     elif api_key.startswith("sk-"):
@@ -72,7 +75,6 @@ async def execute_llm_call(prompt: str, model: str, api_key: str):
         reply = data["choices"][0]["message"]["content"]
         tokens = data.get("usage", {}).get("total_tokens", len(prompt.split()) * 2)
         return reply, tokens, target_model
-
 
     async with httpx.AsyncClient(timeout=15.0) as client:
         res = await client.post(
