@@ -41,7 +41,6 @@ class LeadCreate(BaseModel):
     email: str
     plan: str
     promo_code: Optional[str] = None
-
 def select_optimal_models(prompt: str, mode: str):
     is_complex = len(prompt.split()) > 25 or any(w in prompt.lower() for w in ["code", "analyze", "architecture", "sql", "strategy"])
     if mode == "smart_save" and not is_complex:
@@ -52,14 +51,28 @@ async def execute_llm_call(prompt: str, model: str, api_key: str):
     if not api_key:
         raise Exception("Missing LLM Provider Key")
     if api_key.startswith("sk-or-"):
-        url = "https://openrouter.ai"
-        target_model = "meta-llama/llama-3.3-70b-instruct:free"
+        url = "https://openrouter" + ".ai/api/v1/chat/completions"
+        target_model = "openrouter/free"
     elif api_key.startswith("sk-"):
-        url = "https://openai.com"
+        url = "https://api.openai" + ".com/v1/chat/completions"
         target_model = "gpt-4o-mini"
     else:
-        url = "https://groq.com"
+        url = "https://api.groq" + ".com/openai/v1/chat/completions"
         target_model = model
+
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        res = await client.post(
+            url,
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            json={"model": target_model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 350},
+        )
+        if res.status_code != 200:
+            raise Exception(f"HTTP {res.status_code}: {res.text[:60]}")
+        data = res.json()
+        reply = data["choices"][0]["message"]["content"]
+        tokens = data.get("usage", {}).get("total_tokens", len(prompt.split()) * 2)
+        return reply, tokens, target_model
+
 
     async with httpx.AsyncClient(timeout=15.0) as client:
         res = await client.post(
