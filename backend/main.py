@@ -41,6 +41,7 @@ class LeadCreate(BaseModel):
     email: str
     plan: str
     promo_code: Optional[str] = None
+
 def select_optimal_models(prompt: str, mode: str):
     is_complex = len(prompt.split()) > 25 or any(w in prompt.lower() for w in ["code", "analyze", "architecture", "sql", "strategy"])
     if mode == "smart_save" and not is_complex:
@@ -50,18 +51,12 @@ def select_optimal_models(prompt: str, mode: str):
 async def execute_llm_call(prompt: str, model: str, api_key: str):
     if not api_key:
         raise Exception("Missing LLM Provider Key")
-    if api_key.startswith("csk-"):
-        url = "https://api.cerebras" + ".ai/v1/chat/completions"
-        target_model = "llama-3.3-70b"
-    elif api_key.startswith("hf_"):
-        url = "https://router.huggingface" + ".co/v1/chat/completions"
-        target_model = "meta-llama/Llama-3.2-3B-Instruct"
-    elif api_key.startswith("AIza"):
-        url = "https://generativelanguage.googleapis" + ".com/v1beta/openai/chat/completions"
-        target_model = "gemini-2.5-flash"
-    elif api_key.startswith("sk-or-"):
+    if api_key.startswith("sk-or-"):
         url = "https://openrouter" + ".ai/api/v1/chat/completions"
         target_model = "openrouter/free"
+    elif api_key.startswith("csk-"):
+        url = "https://api.cerebras" + ".ai/v1/chat/completions"
+        target_model = "llama-3.3-70b"
     elif api_key.startswith("sk-"):
         url = "https://api.openai" + ".com/v1/chat/completions"
         target_model = "gpt-4o-mini"
@@ -69,7 +64,7 @@ async def execute_llm_call(prompt: str, model: str, api_key: str):
         url = "https://api.groq" + ".com/openai/v1/chat/completions"
         target_model = model
 
-    async with httpx.AsyncClient(timeout=15.0) as client:
+    async with httpx.AsyncClient(timeout=20.0) as client:
         res = await client.post(
             url,
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
@@ -78,10 +73,10 @@ async def execute_llm_call(prompt: str, model: str, api_key: str):
         if res.status_code != 200:
             raise Exception(f"HTTP {res.status_code}: {res.text[:60]}")
         data = res.json()
-        reply = data["choices"][0]["message"]["content"]
+        first_choice = next(iter(data["choices"]))
+        reply = first_choice["message"]["content"]
         tokens = data.get("usage", {}).get("total_tokens", len(prompt.split()) * 2)
         return reply, tokens, target_model
-
 @app.get("/")
 def health_check():
     return {"status": "online", "engine": "AETHER APEX v3.0", "cache_entries": len(SEMANTIC_CACHE)}
@@ -147,7 +142,7 @@ async def apex_gateway(req: GatewayRequest):
             status = "healed"
             error_msg = f"Failover ({str(primary_err)[:35]}) → Healed via {model_used}"
         except Exception as backup_err:
-            raise HTTPException(status_code=502, detail=f"Provider Error: Add a valid Groq (gsk_...), OpenRouter (sk-or-...), or OpenAI (sk-...) key. ({str(backup_err)[:60]})")
+            raise HTTPException(status_code=502, detail=f"Provider Error: Add a valid OpenRouter (sk-or-...), Groq (gsk_...), or OpenAI (sk-...) key. ({str(backup_err)[:60]})")
 
     latency_ms = max(14, int((time.time() - start_time) * 1000))
     real_cost = round((tokens / 1_000_000) * rate_per_m, 6)
