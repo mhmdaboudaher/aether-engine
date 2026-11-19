@@ -50,7 +50,10 @@ def select_optimal_models(prompt: str, mode: str):
 async def execute_llm_call(prompt: str, model: str, api_key: str):
     if not api_key:
         raise Exception("Missing LLM Provider Key")
-    if api_key.startswith("hf_"):
+    if api_key.startswith("csk-"):
+        url = "https://api.cerebras" + ".ai/v1/chat/completions"
+        target_model = "llama-3.3-70b"
+    elif api_key.startswith("hf_"):
         url = "https://router.huggingface" + ".co/v1/chat/completions"
         target_model = "meta-llama/Llama-3.2-3B-Instruct"
     elif api_key.startswith("AIza"):
@@ -79,19 +82,6 @@ async def execute_llm_call(prompt: str, model: str, api_key: str):
         tokens = data.get("usage", {}).get("total_tokens", len(prompt.split()) * 2)
         return reply, tokens, target_model
 
-
-    async with httpx.AsyncClient(timeout=15.0) as client:
-        res = await client.post(
-            url,
-            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-            json={"model": target_model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 350},
-        )
-        if res.status_code != 200:
-            raise Exception(f"HTTP {res.status_code}: {res.text[:60]}")
-        data = res.json()
-        reply = data["choices"]["message"]["content"]
-        tokens = data.get("usage", {}).get("total_tokens", len(prompt.split()) * 2)
-        return reply, tokens, target_model
 @app.get("/")
 def health_check():
     return {"status": "online", "engine": "AETHER APEX v3.0", "cache_entries": len(SEMANTIC_CACHE)}
