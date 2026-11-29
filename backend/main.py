@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from supabase import create_client, Client
 from dotenv import load_dotenv
-from security import process_security_guardrails
+from security import process_security_guardrails, CircuitBreaker, wilson_lower_bound, bootstrap_p99
 
 load_dotenv()
 
@@ -18,7 +18,7 @@ SUPABASE_KEY = os.getenv("SUPABASE_KEY")
 DEFAULT_LLM_KEY = os.getenv("GROQ_API_KEY") or os.getenv("OPENAI_API_KEY") or ""
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
-app = FastAPI(title="AETHER APEX v3.0 // Autonomous AI Gateway", version="3.0.0")
+app = FastAPI(title="AETHER APEX v4.0 // Enterprise Reliability Engine", version="4.0.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -28,11 +28,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-SEMANTIC_CACHE = {}
+TENANT_CACHE = {}
+RATE_BUCKETS = {}
+PRIMARY_BREAKER = CircuitBreaker(failure_threshold=3, recovery_timeout=60)
+CACHE_TTL_SECONDS = 900
 
 class GatewayRequest(BaseModel):
     prompt: str
+    tenant_id: Optional[str] = "guest_tenant"
     agent_name: Optional[str] = "Production_Agent"
+    risk_tier: Optional[str] = "medium"
     routing_mode: Optional[str] = "smart_save"
     user_api_key: Optional[str] = None
     force_primary_fail: Optional[bool] = False
@@ -42,6 +47,14 @@ class LeadCreate(BaseModel):
     plan: str
     promo_code: Optional[str] = None
 
+def check_rate_limit(tenant_id: str, max_per_min: int = 30):
+    now = time.time()
+    window = [t for t in RATE_BUCKETS.get(tenant_id, []) if now - t < 60]
+    if len(window) >= max_per_min:
+        raise HTTPException(status_code=429, detail="Rate Limit Exceeded (Max 30 req/min per tenant)")
+    window.append(now)
+    RATE_BUCKETS[tenant_id] = window
+
 def select_optimal_models(prompt: str, mode: str):
     is_complex = len(prompt.split()) > 25 or any(w in prompt.lower() for w in ["code", "analyze", "architecture", "sql", "strategy"])
     if mode == "smart_save" and not is_complex:
@@ -49,29 +62,27 @@ def select_optimal_models(prompt: str, mode: str):
     return "llama-3.3-70b-versatile", "llama-3.1-8b-instant", 0.59
 
 async def execute_llm_call(prompt: str, model: str, api_key: str):
-    if not api_key:
-        raise Exception("Missing LLM Provider Key")
-    if api_key.startswith("sk-or-"):
+    if api_key and api_key.startswith("sk-or-"):
         url = "https://openrouter" + ".ai/api/v1/chat/completions"
         target_model = "openrouter/free"
-    elif api_key.startswith("csk-"):
-        url = "https://api.cerebras" + ".ai/v1/chat/completions"
-        target_model = "llama-3.3-70b"
-    elif api_key.startswith("sk-"):
+        headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+    elif api_key and api_key.startswith("sk-"):
         url = "https://api.openai" + ".com/v1/chat/completions"
         target_model = "gpt-4o-mini"
+        headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
     else:
-        url = "https://api.groq" + ".com/openai/v1/chat/completions"
-        target_model = model
+        url = "https://text.pollinations" + ".ai/openai"
+        target_model = "openai"
+        headers = {"Content-Type": "application/json"}
 
     async with httpx.AsyncClient(timeout=20.0) as client:
         res = await client.post(
             url,
-            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            headers=headers,
             json={"model": target_model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 350},
         )
         if res.status_code != 200:
-            raise Exception(f"HTTP {res.status_code}: {res.text[:60]}")
+            raise Exception(f"HTTP {res.status_code}")
         data = res.json()
         first_choice = next(iter(data["choices"]))
         reply = first_choice["message"]["content"]
@@ -79,7 +90,7 @@ async def execute_llm_call(prompt: str, model: str, api_key: str):
         return reply, tokens, target_model
 @app.get("/")
 def health_check():
-    return {"status": "online", "engine": "AETHER APEX v3.0", "cache_entries": len(SEMANTIC_CACHE)}
+    return {"status": "online", "engine": "AETHER APEX v4.0", "circuit_open": PRIMARY_BREAKER.is_open()}
 
 @app.post("/api/v1/keys/generate")
 def generate_cloud_key(label: str = "Production Agent Key"):
@@ -89,15 +100,18 @@ def generate_cloud_key(label: str = "Production Agent Key"):
         "status": "success",
         "latency": 3,
         "cost": 0.0,
-        "prompt": new_key,
-        "response": "Active Cloud Secret Key"
+        "prompt": "[KEY_ISSUED_REDACTED]",
+        "response": "Active Tenant-Isolated Secret Key"
     }).execute()
     return {"api_key": new_key, "label": label}
 
 @app.post("/api/v1/gateway/completions")
 async def apex_gateway(req: GatewayRequest):
     start_time = time.time()
-    clean_prompt, is_attack, security_note = process_security_guardrails(req.prompt)
+    tenant = (req.tenant_id or "guest_tenant").strip()
+    check_rate_limit(tenant)
+
+    clean_prompt, is_attack, security_note = process_security_guardrails(req.prompt, tenant)
 
     if is_attack:
         latency_ms = max(2, int((time.time() - start_time) * 1000))
@@ -107,14 +121,14 @@ async def apex_gateway(req: GatewayRequest):
             "latency": latency_ms,
             "cost": 0.0,
             "prompt": clean_prompt,
-            "response": "Blocked by AETHER Zero-Trust Firewall.",
+            "response": "Blocked by Defense-in-Depth Guardrail.",
             "error_message": security_note
         }).execute()
-        return {"status": "blocked_attack", "response": "🛡️ BLOCKED: Malicious Prompt Injection prevented in memory.", "latency_ms": latency_ms, "cost": 0.0, "saved_usd": 0.0045, "model_used": "AETHER-Firewall"}
+        return {"status": "blocked_attack", "response": "🛡️ BLOCKED: Malicious pattern intercepted before execution.", "latency_ms": latency_ms, "cost": 0.0, "saved_usd": 0.0, "model_used": "AETHER-Guardrail"}
 
-    cache_key = hashlib.sha256(clean_prompt.strip().lower().encode()).hexdigest()
-    if cache_key in SEMANTIC_CACHE and not req.force_primary_fail:
-        cached = SEMANTIC_CACHE[cache_key]
+    cache_key = hashlib.sha256(f"{tenant}::{clean_prompt.strip().lower()}".encode()).hexdigest()
+    cached = TENANT_CACHE.get(cache_key)
+    if cached and (time.time() - cached["ts"] < CACHE_TTL_SECONDS) and not req.force_primary_fail:
         latency_ms = max(2, int((time.time() - start_time) * 1000))
         supabase.table("traces").insert({
             "agent_name": req.agent_name,
@@ -122,10 +136,10 @@ async def apex_gateway(req: GatewayRequest):
             "latency": latency_ms,
             "cost": 0.0,
             "prompt": clean_prompt,
-            "response": cached["response"],
-            "error_message": "Semantic Cache Hit (100% Cost Saved)"
+            "response": "[TENANT_CACHED_RESPONSE]",
+            "error_message": "Tenant-Isolated Cache Hit (TTL 15m)"
         }).execute()
-        return {"status": "cache_hit", "response": cached["response"], "latency_ms": latency_ms, "cost": 0.0, "saved_usd": 0.0042, "model_used": f"{cached['model']} (CACHED)"}
+        return {"status": "cache_hit", "response": cached["response"], "latency_ms": latency_ms, "cost": 0.0, "saved_usd": cached["saved_usd"], "model_used": f"{cached['model']} (TENANT-CACHED)"}
 
     active_key = (req.user_api_key or DEFAULT_LLM_KEY).strip()
     primary_m, backup_m, rate_per_m = select_optimal_models(clean_prompt, req.routing_mode or "smart_save")
@@ -133,23 +147,25 @@ async def apex_gateway(req: GatewayRequest):
     error_msg = security_note
 
     try:
-        if req.force_primary_fail:
-            raise Exception("Simulated Primary Provider HTTP 503 Outage")
+        if req.force_primary_fail or PRIMARY_BREAKER.is_open():
+            raise Exception("Circuit Breaker Open / Primary Outage")
         reply, tokens, model_used = await execute_llm_call(clean_prompt, primary_m, active_key)
+        PRIMARY_BREAKER.record_success()
     except Exception as primary_err:
+        PRIMARY_BREAKER.record_failure()
         try:
             reply, tokens, model_used = await execute_llm_call(clean_prompt, backup_m, active_key)
             status = "healed"
-            error_msg = f"Failover ({str(primary_err)[:35]}) → Healed via {model_used}"
+            error_msg = f"Circuit Failover ({str(primary_err)[:30]}) → {model_used}"
         except Exception as backup_err:
-            raise HTTPException(status_code=502, detail=f"Provider Error: Add a valid OpenRouter (sk-or-...), Groq (gsk_...), or OpenAI (sk-...) key. ({str(backup_err)[:60]})")
+            raise HTTPException(status_code=502, detail=f"Upstream Unavailable: {str(backup_err)[:60]}")
 
-    latency_ms = max(14, int((time.time() - start_time) * 1000))
+    latency_ms = max(12, int((time.time() - start_time) * 1000))
     real_cost = round((tokens / 1_000_000) * rate_per_m, 6)
-    gpt4_baseline_cost = round((tokens / 1_000_000) * 5.00, 6)
-    saved_usd = max(0.0, round(gpt4_baseline_cost - real_cost, 6))
+    gpt4_baseline = round((tokens / 1_000_000) * 5.00, 6)
+    saved_usd = max(0.0, round(gpt4_baseline - real_cost, 6))
 
-    SEMANTIC_CACHE[cache_key] = {"response": reply, "model": model_used}
+    TENANT_CACHE[cache_key] = {"response": reply, "model": model_used, "saved_usd": saved_usd, "ts": time.time()}
 
     supabase.table("traces").insert({
         "agent_name": req.agent_name,
@@ -157,7 +173,7 @@ async def apex_gateway(req: GatewayRequest):
         "latency": latency_ms,
         "cost": real_cost,
         "prompt": clean_prompt,
-        "response": reply,
+        "response": reply[:400],
         "error_message": error_msg
     }).execute()
 
@@ -167,7 +183,21 @@ async def apex_gateway(req: GatewayRequest):
 def get_traces():
     traces_res = supabase.table("traces").select("*").order("created_at", desc=True).limit(50).execute()
     nodes_res = supabase.table("graph_nodes").select("*").order("step_order", desc=False).execute()
-    return {"traces": traces_res.data, "nodes": nodes_res.data}
+    data = traces_res.data or []
+
+    n = len(data)
+    safe_success = sum(1 for t in data if t["status"] in ("success", "cache_hit", "healed"))
+    blocked = sum(1 for t in data if t["status"] == "blocked_attack")
+    latencies = [int(t["latency"]) for t in data if t.get("latency") is not None]
+
+    reliability_metrics = {
+        "sample_size": n,
+        "reliability_wilson_lb": wilson_lower_bound(safe_success, n),
+        "safety_block_rate": round((blocked / n) * 100, 1) if n else 100.0,
+        "latency_stats": bootstrap_p99(latencies),
+        "circuit_breaker_open": PRIMARY_BREAKER.is_open()
+    }
+    return {"traces": data, "nodes": nodes_res.data, "metrics": reliability_metrics}
 
 @app.post("/api/v1/waitlist")
 def register_waitlist(lead: LeadCreate):
@@ -176,7 +206,7 @@ def register_waitlist(lead: LeadCreate):
         "status": "success",
         "latency": 8,
         "cost": 0.0,
-        "prompt": f"Waitlist Signup: {lead.email} | Promo: {lead.promo_code or 'NONE'}",
-        "response": "Registered for 2027 Free Beta."
+        "prompt": f"Waitlist Lead: {lead.email} | Promo: {lead.promo_code or 'NONE'}",
+        "response": "Registered for Early Access."
     }).execute()
     return {"status": "registered", "email": lead.email}
