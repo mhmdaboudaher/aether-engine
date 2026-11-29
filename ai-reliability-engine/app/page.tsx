@@ -157,7 +157,8 @@ export default function EnterpriseDashboard() {
   const wilsonScore = metrics?.reliability_wilson_lb ?? 0;
   const p99Stats = metrics?.latency_stats ?? { p99: 0, ci_low: 0, ci_high: 0 };
   const sampleSize = metrics?.sample_size ?? traces.length;
-  const riskThreshold = riskTier === "high" ? 98 : riskTier === "medium" ? 90 : 80;
+  const riskThreshold = riskTier === "high" ? 95 : riskTier === "medium" ? 90 : 80;
+
   const meetsSla = wilsonScore >= riskThreshold;
 
   const navItems = [
