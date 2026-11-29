@@ -147,11 +147,10 @@ export function GuardrailRulesPanel() {
     </section>
   );
 }
-
 export function PricingAndFinOps({ onLeadSaved }: { onLeadSaved?: () => void }) {
-  const [monthlyReqs, setMonthlyReqs] = useState(15000);
+  const [monthlyReqs, setMonthlyReqs] = useState(25000);
   const [email, setEmail] = useState("");
-  const [plan, setPlan] = useState("Public Beta ($0/mo)");
+  const [plan, setPlan] = useState("Pro Startup ($49/mo - 2028)");
   const [promo, setPromo] = useState("");
   const [status, setStatus] = useState("");
 
@@ -170,7 +169,7 @@ export function PricingAndFinOps({ onLeadSaved }: { onLeadSaved?: () => void }) 
         body: JSON.stringify({ email, plan, promo_code: promo }),
       });
       if (res.ok) {
-        setStatus("✅ Registered! We will notify you before commercial launch.");
+        setStatus("✅ Registered! Your early-access rate is locked for commercial launch.");
         setEmail("");
         if (onLeadSaved) onLeadSaved();
       } else {
@@ -203,7 +202,7 @@ export function PricingAndFinOps({ onLeadSaved }: { onLeadSaved?: () => void }) 
         <input
           type="range"
           min={5000}
-          max={100000}
+          max={250000}
           step={5000}
           value={monthlyReqs}
           onChange={(e) => setMonthlyReqs(Number(e.target.value))}
@@ -227,9 +226,9 @@ export function PricingAndFinOps({ onLeadSaved }: { onLeadSaved?: () => void }) 
       </div>
       <div className="grid md:grid-cols-3 gap-5">
         <div className="glass-panel rounded-2xl p-6 space-y-4">
-          <div className="text-xs font-mono text-sky-400 font-bold">PUBLIC BETA (2026–2027)</div>
+          <div className="text-xs font-mono text-sky-400 font-bold">DEVELOPER BETA (2026–2027)</div>
           <div className="text-2xl font-black text-white">$0 <span className="text-xs font-normal text-slate-400">/ month</span></div>
-          <p className="text-xs text-slate-400">Free sandbox tier for developers testing edge redaction and tenant isolation.</p>
+          <p className="text-xs text-slate-400">Free sandbox tier for individual builders testing edge redaction and tenant isolation.</p>
           <ul className="text-xs text-slate-300 space-y-2 border-t border-slate-800 pt-3">
             <li>✓ Up to 10,000 requests / month</li>
             <li>✓ Client-side PII tokenization vault</li>
@@ -237,31 +236,32 @@ export function PricingAndFinOps({ onLeadSaved }: { onLeadSaved?: () => void }) 
           </ul>
         </div>
 
-        <div className="glass-panel rounded-2xl p-6 space-y-4 border-sky-500/50">
-          <div className="text-xs font-mono text-emerald-400 font-bold">STARTER (PLANNED 2028)</div>
-          <div className="text-2xl font-black text-white">$29 <span className="text-xs font-normal text-slate-400">/ month</span></div>
-          <p className="text-xs text-slate-400">For early-stage startups running production AI agents with dedicated limits.</p>
+        <div className="glass-panel rounded-2xl p-6 space-y-4 border-sky-500/50 relative">
+          <span className="absolute -top-2.5 right-4 px-2.5 py-0.5 rounded-full bg-sky-500 text-slate-950 text-[10px] font-black">MOST POPULAR</span>
+          <div className="text-xs font-mono text-emerald-400 font-bold">PRO STARTUP (PLANNED 2028)</div>
+          <div className="text-2xl font-black text-white">$49 <span className="text-xs font-normal text-slate-400">/ month</span></div>
+          <p className="text-xs text-slate-400">For early-stage startups running production AI agents with dedicated quotas.</p>
           <ul className="text-xs text-slate-300 space-y-2 border-t border-slate-800 pt-3">
-            <li>✓ Up to 100,000 requests / month</li>
+            <li>✓ Up to 150,000 requests / month</li>
             <li>✓ Per-tenant HMAC redaction & caching</li>
             <li>✓ 30-day log retention & CSV/JSON export</li>
           </ul>
         </div>
 
         <div className="glass-panel rounded-2xl p-6 space-y-4">
-          <div className="text-xs font-mono text-indigo-400 font-bold">GROWTH (PLANNED 2028)</div>
-          <div className="text-2xl font-black text-white">$99 <span className="text-xs font-normal text-slate-400">/ month</span></div>
-          <p className="text-xs text-slate-400">Dedicated infrastructure scaling for growing teams and higher throughput.</p>
+          <div className="text-xs font-mono text-indigo-400 font-bold">SCALE & ENTERPRISE (2028)</div>
+          <div className="text-2xl font-black text-white">$199+ <span className="text-xs font-normal text-slate-400">/ mo or Custom</span></div>
+          <p className="text-xs text-slate-400">Dedicated infrastructure scaling for growing teams and custom enterprise SLAs.</p>
           <ul className="text-xs text-slate-300 space-y-2 border-t border-slate-800 pt-3">
-            <li>✓ Up to 500,000 requests / month</li>
+            <li>✓ 1,000,000+ requests / month</li>
             <li>✓ Custom risk-tier deployment gates</li>
-            <li>✓ Priority support & custom retention</li>
+            <li>✓ Dedicated instances & priority support</li>
           </ul>
         </div>
       </div>
 
       <form onSubmit={handleJoin} className="glass-panel rounded-2xl p-6 space-y-4">
-        <h3 className="text-sm font-bold text-white">Reserve Early Access & Lock Beta Pricing</h3>
+        <h3 className="text-sm font-bold text-white">Reserve Early Access & Lock Founding Member Rate</h3>
         <div className="grid sm:grid-cols-3 gap-3 text-xs">
           <input
             type="email"
@@ -276,9 +276,9 @@ export function PricingAndFinOps({ onLeadSaved }: { onLeadSaved?: () => void }) 
             onChange={(e) => setPlan(e.target.value)}
             className="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white"
           >
-            <option>Public Beta ($0/mo)</option>
-            <option>Starter ($29/mo - 2028)</option>
-            <option>Growth ($99/mo - 2028)</option>
+            <option>Developer Beta ($0/mo)</option>
+            <option>Pro Startup ($49/mo - 2028)</option>
+            <option>Scale & Enterprise ($199+/mo - 2028)</option>
           </select>
           <input
             type="text"
@@ -296,6 +296,8 @@ export function PricingAndFinOps({ onLeadSaved }: { onLeadSaved?: () => void }) 
     </section>
   );
 }
+
+
 export function SDKAndKeysTab() {
   const [label, setLabel] = useState("Production Agent Key");
   const [apiKey, setApiKey] = useState("");
