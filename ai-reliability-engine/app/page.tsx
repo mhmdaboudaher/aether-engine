@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { LegalAndComplianceFooter, InteractiveCodeShowcase, NeuralTopology, TelemetryAndTerminal, GuardrailRulesPanel, PricingAndFinOps, SDKAndKeysTab, RoadmapSection, InspectorModal } from "./components";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://onrender.com";
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://supabase.co";
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "placeholder-anon-key";
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
