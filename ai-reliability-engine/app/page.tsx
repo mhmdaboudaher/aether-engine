@@ -236,8 +236,13 @@ export default function EnterpriseDashboard() {
       )}
       <main className="flex-1 p-5 sm:p-8 max-w-6xl mx-auto w-full relative space-y-8">
         <section className="pb-6 border-b border-slate-800/80">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-[10px] font-mono mb-3">
-            <span>✦</span> HYBRID TAINT-ATTESTATION PROTOCOL • CLIENT VAULT • WILSON TELEMETRY
+          <div className="flex flex-wrap items-center gap-2 mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-[10px] font-mono">
+              <span>✦</span> HYBRID TAINT-ATTESTATION PROTOCOL • CLIENT VAULT • WILSON TELEMETRY
+            </div>
+            <a href="https://doi.org" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 text-[10px] font-mono font-bold transition">
+              <span>📜</span> DOI: 10.5281/zenodo.24849782 ↗
+            </a>
           </div>
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight bg-gradient-to-r from-white via-slate-100 to-sky-400 bg-clip-text text-transparent leading-tight">
             Verifiable Reliability & Zero-Knowledge Guardrails for Production AI
@@ -291,7 +296,7 @@ export default function EnterpriseDashboard() {
               <div className="grid sm:grid-cols-2 gap-3">
                 <input type="password" value={providerKey} onChange={(e) => setProviderKey(e.target.value)} placeholder="Optional: OpenRouter (sk-or-...) or OpenAI (sk-...) key..." className="px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-sky-300 font-mono" />
                 <select value={toolAction} onChange={(e) => setToolAction(e.target.value as any)} className="px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-amber-300 font-mono">
-                  <option value="LOCAL_DISPLAY">Tool: LOCAL_DISPLAY (Threshold θ = 0.80)</option>
+                  <option value="LOCAL_DISPLAY">Tool: LOCAL_DISPLAY (Threshold θ = 1.00)</option>
                   <option value="SEND_EMAIL">Tool: SEND_EMAIL (Threshold θ = 0.01)</option>
                   <option value="BANK_TRANSFER">Tool: BANK_TRANSFER (Threshold θ = 0.00)</option>
                 </select>
