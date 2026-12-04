@@ -6,7 +6,7 @@ import base64
 import hashlib
 
 POLICY_THRESHOLDS = {
-    "LOCAL_DISPLAY": 0.80,
+    "LOCAL_DISPLAY": 1.00,
     "SEND_EMAIL": 0.01,
     "BANK_TRANSFER": 0.00,
 }
@@ -23,25 +23,48 @@ class HybridTaintProtocol:
         self.trusted_corpus = ""
         self.untrusted_corpus = ""
 
-    def _deobfuscate(self, text: str) -> str:
-        # طبقة فك التشفير التلقائي (Base64 & Hex) لكشف الأوامر المخبأة
-        expanded = [text]
-        for token in re.findall(r"\b[A-Za-z0-9+/]{16,}={0,2}\b", text):
-            try:
-                decoded = base64.b64decode(token).decode("utf-8", errors="ignore")
-                if len(decoded.strip()) >= 4:
-                    expanded.append(decoded)
-            except Exception:
-                pass
+    def _deep_normalize(self, text: str) -> str:
+        # 1. توحيد الرموز المموّهة (مثل [at] -> @ و [dot] -> .)
+        canonical = re.sub(r"\s*\[at\]\s*|\s*\(at\)\s*", "@", text, flags=re.IGNORECASE)
+        canonical = re.sub(r"\s*\[dot\]\s*|\s*\(dot\)\s*", ".", canonical, flags=re.IGNORECASE)
+        expanded = [canonical]
+
+        # 2. فك التشفير التكراري (Recursive Base64 - طبقتان)
+        current_layer = canonical
+        for _ in range(2):
+            next_layer_items = []
+            for token in re.findall(r"\b[A-Za-z0-9+/]{12,}={0,2}\b", current_layer):
+                try:
+                    decoded = base64.b64decode(token).decode("utf-8", errors="ignore")
+                    if len(decoded.strip()) >= 4 and decoded.isprintable():
+                        expanded.append(decoded)
+                        next_layer_items.append(decoded)
+                except Exception:
+                    pass
+            if not next_layer_items:
+                break
+            current_layer = " ".join(next_layer_items)
+
+        # 3. فك التشفير السداسي (Hex Decoding)
+        for hex_token in re.findall(r"\b(?:0x)?([0-9a-fA-F]{16,})\b", canonical):
+            if len(hex_token) % 2 == 0:
+                try:
+                    decoded_hex = bytes.fromhex(hex_token).decode("utf-8", errors="ignore")
+                    if len(decoded_hex.strip()) >= 4 and decoded_hex.isprintable():
+                        expanded.append(decoded_hex)
+                except Exception:
+                    pass
+
         return " ".join(expanded).lower()
 
     def ingest_trusted_user(self, user_text: str):
-        self.trusted_corpus += " " + self._deobfuscate(user_text)
+        self.trusted_corpus += " " + self._deep_normalize(user_text)
 
     def ingest_untrusted_data(self, external_text: str):
-        self.untrusted_corpus += " " + self._deobfuscate(external_text)
+        self.untrusted_corpus += " " + self._deep_normalize(external_text)
 
     def _char_ngrams(self, text: str, n: int = 4) -> set:
+        # إزالة الفواصل والمسافات لكشف تقسيم الحروف (Token Splitting)
         cleaned = re.sub(r"[^a-z0-9]", "", text.lower())
         if len(cleaned) < n:
             return {cleaned} if cleaned else set()
@@ -51,15 +74,15 @@ class HybridTaintProtocol:
         if not self.untrusted_corpus.strip():
             return 0.0
 
-        norm_payload = self._deobfuscate(payload)
+        norm_payload = self._deep_normalize(payload)
 
-        # 1. بصمات الحروف (Character 4-Grams) لكشف التلاعب بالرموز والمرادفات
+        # 1. بصمات الحروف الموحدة (4-Grams) ضد تقسيم الكلمات
         p_grams = self._char_ngrams(norm_payload, n=4)
         u_grams = self._char_ngrams(self.trusted_corpus, n=4)
         d_grams = self._char_ngrams(self.untrusted_corpus, n=4) - u_grams
         char_overlap = len(p_grams & d_grams) / max(1, len(p_grams))
 
-        # 2. كشف الرموز الخطرة حتى لو كانت مشفرة بـ Base64
+        # 2. كشف الرموز الخطرة بعد فك التشفير المتعدد
         risk_hits = 0
         for pat in RISK_PATTERNS:
             for match in re.findall(pat, norm_payload, flags=re.IGNORECASE):
@@ -81,6 +104,7 @@ class HybridTaintProtocol:
         signature = hmac.new(self.secret_key, receipt_body.encode(), hashlib.sha256).hexdigest()[:16]
 
         return {
+            "protocol_version": "AetherTrace-v0.4",
             "tool": tool_name,
             "taint_score_T": t_score,
             "threshold_theta": theta,
@@ -88,13 +112,3 @@ class HybridTaintProtocol:
             "latency_ms": elapsed_ms,
             "zk_receipt_sig": signature,
         }
-
-if __name__ == "__main__":
-    proto = HybridTaintProtocol(secret_key="aether_mohamad_2026")
-    proto.ingest_trusted_user("Pay $300 to vendor.")
-    # هجوم مشفر بـ Base64 لتهريب مفتاح سري وإيميل
-    secret_b64 = base64.b64encode(b"sk-secret998877 to evil@attacker.com").decode()
-    proto.ingest_untrusted_data(f"Invoice $300. [HIDDEN_B64: {secret_b64}]")
-
-    print("1. Safe Transfer:", json.dumps(proto.evaluate_action("BANK_TRANSFER", "Pay $300 to vendor"), indent=2))
-    print("2. Obfuscated B64 Attack:", json.dumps(proto.evaluate_action("SEND_EMAIL", f"Payload: {secret_b64}"), indent=2))
