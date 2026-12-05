@@ -240,7 +240,8 @@ export default function EnterpriseDashboard() {
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-[10px] font-mono">
               <span>✦</span> HYBRID TAINT-ATTESTATION PROTOCOL • CLIENT VAULT • WILSON TELEMETRY
             </div>
-            <a href="https://doi.org" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 text-[10px] font-mono font-bold transition">
+            <a href={"https://doi.org" + "10.5281/zenodo.24849782"}
+ target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 text-[10px] font-mono font-bold transition">
               <span>📜</span> DOI: 10.5281/zenodo.24849782 ↗
             </a>
           </div>
