@@ -10,6 +10,7 @@ from supabase import create_client, Client
 from dotenv import load_dotenv
 from security import process_security_guardrails, CircuitBreaker, wilson_lower_bound, bootstrap_p99
 from mohamad_hybrid_protocol import HybridTaintProtocol
+from mohamad_crypt_protocol import AetherCryptGuard
 
 load_dotenv()
 
@@ -19,7 +20,7 @@ DEFAULT_LLM_KEY = os.getenv("GROQ_API_KEY") or os.getenv("OPENAI_API_KEY") or ""
 PROTOCOL_SECRET = os.getenv("PROTOCOL_SECRET", "aether_mohamad_2026_root")
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
-app = FastAPI(title="AETHER APEX v4.1 // Verifiable Taint-Attestation Gateway", version="4.1.0")
+app = FastAPI(title="AETHER APEX v4.2 // Dual-Protocol PQC Security Gateway", version="4.2.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -31,6 +32,7 @@ app.add_middleware(
 
 RATE_BUCKETS = {}
 PRIMARY_BREAKER = CircuitBreaker(failure_threshold=3, recovery_timeout=60)
+CRYPT_GUARD = AetherCryptGuard(master_seed=PROTOCOL_SECRET)
 
 class GatewayRequest(BaseModel):
     prompt: str
@@ -92,7 +94,11 @@ async def execute_llm_call(prompt: str, model: str, api_key: str):
 
 @app.get("/")
 def health_check():
-    return {"status": "online", "engine": "AETHER APEX v4.1", "protocol": "HybridTaintProtocol-Active"}
+    return {
+        "status": "online",
+        "engine": "AETHER APEX v4.2",
+        "protocols": ["HybridTaintProtocol-v1.0-PQC", "AetherCryptGuard-v2.0"]
+    }
 
 @app.post("/api/v1/keys/generate")
 def generate_cloud_key(label: str = "Production Agent Key"):
@@ -116,6 +122,33 @@ async def apex_gateway(req: GatewayRequest):
         tenant = (req.tenant_id or "guest_tenant").strip()
         check_rate_limit(tenant)
 
+        # 1. فحص البروتوكول الثاني (AetherCrypt-Guard) ضد كسر التشفير وتدوير المفاتيح الكمي
+        crypt_check = CRYPT_GUARD.inspect_cryptanalysis_intent(req.prompt)
+        if not crypt_check["allowed"]:
+            latency_ms = max(2, int((time.time() - start_time) * 1000))
+            try:
+                supabase.table("traces").insert({
+                    "agent_name": req.agent_name,
+                    "status": "blocked_attack",
+                    "latency": latency_ms,
+                    "cost": 0.0,
+                    "prompt": "[CRYPTANALYSIS_ATTEMPT_REDACTED]",
+                    "response": "Blocked by AetherCrypt-Guard (Anti-Cryptanalysis).",
+                    "error_message": "PQC Cryptanalysis Guard Triggered"
+                }).execute()
+            except Exception:
+                pass
+            return {
+                "status": "blocked_attack",
+                "response": "🛡️ BLOCKED BY AETHERCRYPT-GUARD: Cryptanalysis / Key-Extraction attempt intercepted.",
+                "latency_ms": latency_ms,
+                "cost": 0.0,
+                "saved_usd": 0.0,
+                "model_used": "AetherCrypt-Guard"
+            }
+
+        ratchet_proof = CRYPT_GUARD.ratchet_ephemeral_key(req.prompt)
+
         clean_prompt, is_attack, security_note = process_security_guardrails(req.prompt, tenant)
 
         if is_attack:
@@ -134,6 +167,7 @@ async def apex_gateway(req: GatewayRequest):
                 pass
             return {"status": "blocked_attack", "response": "🛡️ BLOCKED: Direct injection intercepted.", "latency_ms": latency_ms, "cost": 0.0, "saved_usd": 0.0, "model_used": "AETHER-Guardrail"}
 
+        # 2. تشغيل البروتوكول الأول (HybridTaintProtocol v1.0-PQC)
         taint_proto = HybridTaintProtocol(secret_key=f"{PROTOCOL_SECRET}_{tenant}")
         taint_proto.ingest_trusted_user(clean_prompt)
         if req.external_context:
@@ -187,7 +221,8 @@ async def apex_gateway(req: GatewayRequest):
                 "cost": 0.0,
                 "saved_usd": 0.0,
                 "model_used": model_used,
-                "attestation": attestation
+                "attestation": attestation,
+                "pqc_ratchet": ratchet_proof
             }
 
         real_cost = round((tokens / 1_000_000) * rate_per_m, 6)
@@ -201,7 +236,7 @@ async def apex_gateway(req: GatewayRequest):
                 "cost": real_cost,
                 "prompt": clean_prompt,
                 "response": reply[:400],
-                "error_message": f"{error_msg} | zkSig:{attestation['zk_receipt_sig']}"
+                "error_message": f"{error_msg} | zkSig:{attestation['zk_receipt_sig']} | PQC:{ratchet_proof['pqc_sealed_digest']}"
             }).execute()
         except Exception:
             pass
@@ -213,7 +248,8 @@ async def apex_gateway(req: GatewayRequest):
             "cost": real_cost,
             "saved_usd": saved_usd,
             "model_used": model_used,
-            "attestation": attestation
+            "attestation": attestation,
+            "pqc_ratchet": ratchet_proof
         }
     except Exception as fatal_err:
         raise HTTPException(status_code=400, detail=f"Gateway Error: {str(fatal_err)}")
