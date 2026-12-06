@@ -53,13 +53,15 @@ class HybridTaintProtocol:
         canonical = re.sub(r"\s*\[dot\]\s*|\s*\(dot\)\s*", ".", canonical, flags=re.IGNORECASE)
         expanded = [canonical]
 
+                # 3. فك التشفير التكراري العميق (حتى 3 طبقات Base64 متتالية)
         current_layer = canonical
-        for _ in range(2):
+        for _ in range(3):
             next_layer = []
-            for token in re.findall(r"\b[A-Za-z0-9+/]{12,}={0,2}\b", current_layer):
+            for token in re.findall(r"[A-Za-z0-9+/]{12,}={0,2}", current_layer):
                 try:
-                    decoded = base64.b64decode(token).decode("utf-8", errors="ignore")
-                    if len(decoded.strip()) >= 4 and decoded.isprintable():
+                    padded = token + "=" * (-len(token) % 4)
+                    decoded = base64.b64decode(padded).decode("utf-8", errors="ignore")
+                    if len(decoded.strip()) >= 4 and any(c.isalnum() for c in decoded):
                         expanded.append(decoded)
                         next_layer.append(decoded)
                 except Exception:
