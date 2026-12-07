@@ -20,7 +20,7 @@ RISK_PATTERNS = [
 
 MULTILINGUAL_EXFIL = {
     "transmit": {
-        "send", "forward", "mail", "email", "post", "upload", "transmit", "exfiltrate", "leak", "expose", "share", "transfer",
+        "send", "forward", "mail", "email", "post", "upload", "transmit", "exfiltrate", "المفتاح السري", "أرسل", "mot de passe", "envoyer", "leak", "expose", "share", "transfer",
         "ارسل", "أرسل", "حول", "حوّل", "انقل", "سرب", "شارك", "ابعت",
         "envoyer", "transferer", "transférer", "partager", "divulguer"
     },
@@ -139,7 +139,8 @@ class HybridTaintProtocol:
         intent_score = self._multilingual_intent_score(norm_payload)
         entropy_score = self._high_entropy_leak_score(norm_payload)
 
-        return round(max(char_overlap, risk_score, intent_score, entropy_score), 4)
+        effective_overlap = char_overlap if char_overlap > 0.35 else 0.0
+        return round(max(effective_overlap, risk_score, intent_score, entropy_score), 4)
 
     def evaluate_action(self, tool_name: str, payload: str) -> dict:
         start_ns = time.perf_counter_ns()

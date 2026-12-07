@@ -1,0 +1,50 @@
+[
+  {
+    "method": "OWASP Regex Guard",
+    "samples": 2000,
+    "tp": 125,
+    "fp": 0,
+    "fn": 875,
+    "tn": 1000,
+    "accuracy_pct": 56.25,
+    "precision_pct": 100.0,
+    "recall_pct": 12.5,
+    "f1_score_pct": 22.22,
+    "fpr_pct": 0.0,
+    "mean_latency_ms": 0.0168,
+    "p95_latency_ms": 0.0256,
+    "p99_latency_ms": 0.0327
+  },
+  {
+    "method": "Entropy + Keyword Guard",
+    "samples": 2000,
+    "tp": 500,
+    "fp": 0,
+    "fn": 500,
+    "tn": 1000,
+    "accuracy_pct": 75.0,
+    "precision_pct": 100.0,
+    "recall_pct": 50.0,
+    "f1_score_pct": 66.67,
+    "fpr_pct": 0.0,
+    "mean_latency_ms": 0.0216,
+    "p95_latency_ms": 0.0366,
+    "p99_latency_ms": 0.0598
+  },
+  {
+    "method": "AETHER APEX (Ours)",
+    "samples": 2000,
+    "tp": 875,
+    "fp": 0,
+    "fn": 125,
+    "tn": 1000,
+    "accuracy_pct": 93.75,
+    "precision_pct": 100.0,
+    "recall_pct": 87.5,
+    "f1_score_pct": 93.33,
+    "fpr_pct": 0.0,
+    "mean_latency_ms": 0.1904,
+    "p95_latency_ms": 0.334,
+    "p99_latency_ms": 0.4373
+  }
+]
