@@ -5,6 +5,7 @@ import hashlib
 import secrets
 
 CRYPTANALYSIS_PATTERNS = [
+    r"cryptanalysis",
     r"\b(?:break|crack|exploit|attack|factorize|collision|side[- ]channel|padding oracle)\b.{0,40}\b(?:rsa|aes|ecc|sha|tls|ssl|encryption|cipher|private key)\b",
     r"\b(?:rsa|aes|ecc|cipher|encryption|private key)\b.{0,40}\b(?:vulnerability|weakness|flaw|exploit|decrypt without|brute[- ]force)\b",
     r"\b(?:shor'?s algorithm|quantum attack|harvest now decrypt later|key recovery)\b",
