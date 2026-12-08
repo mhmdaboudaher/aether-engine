@@ -1,6 +1,8 @@
 # AETHER APEX: Pre-Execution Security Gateway for Autonomous AI Agents
 
 [![DOI](https://zenodo.org)](https://doi.org)
+[![AETHER APEX CI](https://github.com)](https://github.com)
+[![License: MIT](https://shields.io)](./LICENSE)
 
 **AETHER APEX** is a deterministic, sub-millisecond dual-protocol pre-execution security gateway integrating **AetherTrace** (`HybridTaintProtocol v1.0-PQC`) and **AetherCrypt-Guard** (`v2.0`) to protect autonomous LLM agents against Indirect Prompt Injection (IPI), RAG memory poisoning, and cryptanalytic misuse.
 
