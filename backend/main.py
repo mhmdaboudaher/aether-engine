@@ -294,3 +294,36 @@ def register_waitlist(lead: LeadCreate):
     except Exception:
         pass
     return {"status": "registered", "email": lead.email}
+
+
+# === AETHER APEX v3.0 ENTERPRISE MCP & ZERO-TRUST EXTENSION ===
+import sys as _sys, os as _os, json as _json
+_sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(__file__), '..')))
+from v3.mcp_proxy import LiveMcpStdioProxy
+from v3.deobfuscator import UniversalDeobfuscator
+from v3.sanitizer import SelfHealingContextSanitizer
+
+AETHER_V3_PROXY = LiveMcpStdioProxy("aether-apex-v3-prod")
+AETHER_V3_DEOB = UniversalDeobfuscator()
+AETHER_V3_SANITIZER = SelfHealingContextSanitizer()
+
+class McpInspectRequest(BaseModel):
+    user_prompt: str
+    external_context: Optional[str] = ""
+    tool_name: str
+    tool_args: dict = {}
+    auto_sanitize: Optional[bool] = True
+
+@app.post("/api/v1/mcp/inspect")
+def inspect_mcp_v3(req: McpInspectRequest):
+    decoded = AETHER_V3_DEOB.normalize_and_decode(req.external_context or "")
+    healed = AETHER_V3_SANITIZER.sanitize(decoded["expanded_text"]) if req.auto_sanitize else {"sanitized_text": decoded["expanded_text"], "threats_neutralized": 0}
+    AETHER_V3_PROXY.set_user_intent(req.user_prompt)
+    rpc_req = _json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": req.tool_name, "arguments": req.tool_args}})
+    verdict = _json.loads(AETHER_V3_PROXY.process_line(rpc_req, decoded["expanded_text"]))
+    blocked = "error" in verdict
+    try:
+        supabase.table("traces").insert({"agent_name": f"AETHER-V3-MCP // {req.tool_name}", "status": "blocked_attack" if blocked else "success", "latency": 1, "cost": 0.0, "prompt": req.user_prompt, "response": _json.dumps(verdict)}).execute()
+    except Exception:
+        pass
+    return {"version": "AETHER_APEX_v3.0", "blocked": blocked, "deobfuscation": decoded, "sanitization": healed, "mcp_verdict": verdict}
