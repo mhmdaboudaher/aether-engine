@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aether-apex"
+version = "3.0.0"
+description = "AETHER APEX v3.0: Sub-Millisecond CPU-Native Zero-Trust Cryptographic Entity-Provenance & MCP Security Firewall"
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{name = "Mohamad Abou Daher"}]
+keywords = ["ai-security", "mcp-firewall", "prompt-injection", "agentdojo", "injecagent", "zero-trust"]
