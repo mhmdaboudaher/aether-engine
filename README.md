@@ -1,3 +1,5 @@
+[![ORCID](https://shields.io)](https://orcid.org) [![Paper DOI](https://shields.io)](https://doi.org) [![Software DOI](https://shields.io)](https://doi.org) [![Live Demo](https://shields.io)](https://vercel.app)
+
 # AETHER APEX v3.0 — Zero-Trust Cryptographic Entity-Provenance & MCP Security Firewall
 
 **Chief Architect & Creator:** **Mohamad Abou Daher** — *Pioneering AI Security Researcher & Architect of the AETHER APEX Zero-Trust Security Protocol.*
