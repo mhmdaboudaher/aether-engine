@@ -217,7 +217,8 @@ export default function EnterpriseDashboard() {
             </div>
           )}
         </div>
-      </header>
+      <a href="/playground" className="px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 hover:bg-cyan-500/30 text-xs font-bold transition">Live Attack Lab</a>
+        </header>
 
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex">
