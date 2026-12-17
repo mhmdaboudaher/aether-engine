@@ -1,0 +1,9 @@
+{
+  "audit_standard": "Mechanized SMT Formal Verification (Dolev-Yao + k-Induction + Non-Vacuity)",
+  "check_1_non_vacuity_liveness": "PASS (SAT \u2014 Legitimate Privileged Execution Reachable)",
+  "check_2_induction_base_case": "PASS (UNSAT \u2014 Base State Taint Enforced)",
+  "check_3_unbounded_inductive_step": "PASS (UNSAT \u2014 Proven for all t in N)",
+  "check_4_anti_taint_laundering": "PASS (UNSAT \u2014 Irreversible without Out-of-Band Re-Auth)",
+  "verification_time_ms": 16.67,
+  "sha256_certificate": "a38be999f11613b4ab217fb8d12b8bf77d53b2eec4799c8a03486a8942c470ec"
+}
