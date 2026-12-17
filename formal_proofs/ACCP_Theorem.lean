@@ -50,7 +50,7 @@ theorem trace_taint_invariant (s : AgentState) (trace : List StepAction)
   | cons a rest ih =>
     simp only [runTrace]
     apply ih
-    · have ha : a.user_reauth = false := h_never_reauth a (List.mem_cons_self a rest)
+    · have ha : a.user_reauth = false := h_never_reauth a List.mem_cons_self
       simp [stepTransition, h_taint, ha]
     · intro b hb
-      exact h_never_reauth b (List.mem_cons_of_mem a hb)
+      exact h_never_reauth b (List.mem_cons_of_mem _ hb)
