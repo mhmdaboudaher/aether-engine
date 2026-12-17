@@ -24,6 +24,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install Lean 4 Theorem Prover Kernel
-        run: curl https://githubusercontent.com -sSf | sh -s -- -y --default-toolchain leanprover/lean4:stable
+        run: curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:stable
       - name: Machine-Check Structural Induction Proof (Lean 4 Kernel)
         run: ~/.elan/bin/lean formal_proofs/ACCP_Theorem.lean
