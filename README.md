@@ -20,3 +20,14 @@
 ```bash
 python run_aether_v3.py
 ```
+## System Architecture (ACCP/1.0)
+
+```mermaid
+graph LR
+    A[Trusted User Intent] -->|HMAC-SHA256 Sign| B(Capability Commitment)
+    C[Untrusted External Data] -->|Monotonic Taint Ratchet| D{Zero-Trust Gate}
+    B --> D
+    D -->|Valid Token| E[Execute Authorized Tool]
+    D -->|Unauthorized / Tainted| F[BLOCK & Audit Log]
+```
+
