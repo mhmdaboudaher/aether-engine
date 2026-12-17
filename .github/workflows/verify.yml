@@ -3,6 +3,9 @@ on: [push, pull_request]
 jobs:
   verify-proofs:
     runs-on: ubuntu-latest
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONPATH: .
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -11,14 +14,8 @@ jobs:
       - name: Install Z3 Theorem Prover
         run: pip install z3-solver
       - name: Run 4-Part Mechanized Academic Audit
-        env:
-          PYTHONPATH: .
         run: python benchmarks/rigorous_academic_audit.py
       - name: Run Unbounded Mathematical Induction Proof
-        env:
-          PYTHONPATH: .
         run: python benchmarks/unbounded_induction_proof.py
       - name: Run 500-Case Reproducible Evaluation
-        env:
-          PYTHONPATH: .
         run: python benchmarks/run_eval.py
