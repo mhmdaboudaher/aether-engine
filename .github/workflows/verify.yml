@@ -19,3 +19,11 @@ jobs:
         run: python benchmarks/unbounded_induction_proof.py
       - name: Run 500-Case Reproducible Evaluation
         run: python benchmarks/run_eval.py
+  lean4-kernel-proof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4 Theorem Prover Kernel
+        run: curl https://githubusercontent.com -sSf | sh -s -- -y --default-toolchain leanprover/lean4:stable
+      - name: Machine-Check Structural Induction Proof (Lean 4 Kernel)
+        run: ~/.elan/bin/lean formal_proofs/ACCP_Theorem.lean
