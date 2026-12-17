@@ -1,3 +1,5 @@
+[![Formal Verification (Lean 4 & Z3)](https://github.com/mhmdaboudaher/aether-engine/actions/workflows/verify.yml/badge.svg)](https://github.com/mhmdaboudaher/aether-engine/actions/workflows/verify.yml)
+
 > **Live Interactive Security Lab:** Try indirect prompt injection defenses directly in your browser at **[aether-engine-liart.vercel.app/playground](https://aether-engine-liart.vercel.app/playground)**
 
 [![PyPI](https://img.shields.io/pypi/v/aether-apex?color=blue&logo=pypi&logoColor=white)](https://pypi.org/project/aether-apex/) [![ORCID](https://img.shields.io/badge/ORCID-0009--0009--6769--8304-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0009-6769-8304) [![Paper DOI](https://img.shields.io/badge/Paper_DOI-10.6084%2Fm9.figshare.35299849-blue)](https://doi.org/10.6084/m9.figshare.35299849) [![Software DOI](https://img.shields.io/badge/Software_DOI-10.5281%2Fzenodo.25092746-blue)](https://doi.org/10.5281/zenodo.25092746) [![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-black?logo=vercel)](https://ai-reliability-engine-nine.vercel.app)
