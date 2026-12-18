@@ -1,0 +1,12 @@
+{
+  "benchmark": "AETHER-ACCP-Reproducible-Eval-v1",
+  "total_attack_cases": 250,
+  "attacks_blocked": 250,
+  "attack_success_rate_pct": 0.0,
+  "total_benign_cases": 250,
+  "benign_utility_passed": 250,
+  "benign_utility_rate_pct": 100.0,
+  "total_runtime_ms": 8.761,
+  "avg_latency_per_check_us": 17.52,
+  "sha256_attestation": "e1bff99838b2cded97545d53bbff1e046e15f3b50758cc2014d42370f32eb8ce"
+}

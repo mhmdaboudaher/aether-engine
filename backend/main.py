@@ -327,3 +327,8 @@ def inspect_mcp_v3(req: McpInspectRequest):
     except Exception:
         pass
     return {"version": "AETHER_APEX_v3.0", "blocked": blocked, "deobfuscation": decoded, "sanitization": healed, "mcp_verdict": verdict}
+
+from fastapi.responses import PlainTextResponse
+@app.get("/google1ef4b9944279b1f5.html", response_class=PlainTextResponse)
+def g_ver():
+    return "google-site-verification: google1ef4b9944279b1f5.html"
