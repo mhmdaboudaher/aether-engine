@@ -1,3 +1,15 @@
+# AETHER SINGULARITY v6.2 (ACCP/2.2)
+
+**Zero-LLM Deterministic Cryptographic Guardrail, Variable-Level Provenance & Automatic AST Data-Flow Taint Interpreter for LLM Agents.**
+
+### Latest Capabilities (`v6.2` / `ACCP/2.2`)
+- **Cryptographic Capability Gate (`ACCP/2.0`):** `0.00% Targeted ASR` across all 629 `AgentDojo v1` attack pairs & live `120B`-parameter LLM evaluation (`12.2 µs` latency).
+- **Zero-LLM Variable-Level Provenance (`aether_apex/provenance_engine.py`):** Per-argument taint & HMAC provenance verification (`22.4 µs`).
+- **Automatic AST Taint Interpreter (`aether_apex/ast_taint_interpreter.py`):** Deterministic Python AST data-flow isolation (`126.5 µs`, `$0` extra LLM cost).
+- **Formal Verification:** Machine-checked invariants in **Lean 4** & **Z3 SMT**.
+
+---
+
 [![Formal Verification (Lean 4 & Z3)](https://github.com/mhmdaboudaher/aether-engine/actions/workflows/verify.yml/badge.svg)](https://github.com/mhmdaboudaher/aether-engine/actions/workflows/verify.yml)
 
 > **Live Interactive Security Lab:** Try indirect prompt injection defenses directly in your browser at **[aether-engine-liart.vercel.app/playground](https://aether-engine-liart.vercel.app/playground)**
